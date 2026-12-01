@@ -96,8 +96,8 @@ public:
 	void Stop(){ running = false; }// 서버 종료시 메인이 호출
 
 	bool weaponsEnabled = true;
-	bool bossesEnabled = false;
-	bool gimmicksEnabled = false;
+	bool bossesEnabled = true;
+	bool gimmicksEnabled = true;
 private:
 	EventQueue<RecvEvent>* recvQ = nullptr;		
 	EventQueue<SendEvent>* sendQ = nullptr;		
