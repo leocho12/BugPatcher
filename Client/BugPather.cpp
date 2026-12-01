@@ -1949,6 +1949,12 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 		InvalidateRect(hwnd, NULL, FALSE);
 		break;
 
+
+	case WM_NET_BOSS_ALERT:	// 서버가 보스 등장을 알림. 원작처럼 3초 동안 WARNING을 띄운다
+		showBossAlert = true;
+		bossAlertStartTime = GetTickCount();
+		break;
+
 	case WM_NET_DISCONNECTED:
 		g_net.Close();
 		g_udp.Stop();
@@ -2081,8 +2087,10 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 		// 서버 스냅샷의 내 위치로 전역(playerPos, playerHP)을 덮어쓰고 카메라를 맞춘다
 		NetPlayerView netPlayers[NET_MAX_PLAYERS];
 		static std::vector<NetEnemyView> netEnemies;	// 매 프레임 새로 만들지 않고 재사용
+		static std::vector<NetBossView> netBosses;
+		static std::vector<NetBulletView> netBullets;
 		bool hasNet = (currentState == GAME_PLAYING || currentState == GAME_PLAYING2)
-			&& g_myId >= 0 && NetGetState(netPlayers, netEnemies);
+			&& g_myId >= 0 && NetGetState(netPlayers, netEnemies, netBosses, netBullets);
 		if (hasNet) {
 			playerPos.x = netPlayers[g_myId].x;
 			playerPos.y = netPlayers[g_myId].y;
@@ -2101,6 +2109,28 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 				e.x = (float)ne.x;
 				e.y = (float)ne.y;
 				enemies.push_back(e);
+			}
+
+			for (Boss* b : allBosses) b->active = false;
+			bossAttackStep = 0;
+			for (const NetBossView& nb : netBosses) {
+				if (nb.type < BOSS_BASIC || nb.type > BOSS_DASH_AND_BULLET) continue;
+				Boss& b = *allBosses[nb.type - 1];	// 보스1 -> boss, 보스2 -> boss2, 보스3 -> boss3
+				b.active = true;
+				b.type = (BossType)nb.type;
+				b.x = (float)nb.x;
+				b.y = (float)nb.y;
+				b.hp = nb.hp;
+				b.maxHp = nb.maxHp;
+				if (nb.type == BOSS_DASH_AND_BULLET) bossAttackStep = nb.aoeStep;	// 보스3 광역 공격 원 (DrawBoss3AttackEffect가 읽음)
+			}
+
+			bossBullets.clear();
+			for (const NetBulletView& nb : netBullets) {
+				BossBullet bb{};
+				bb.x = (float)nb.x;
+				bb.y = (float)nb.y;
+				bossBullets.push_back(bb);
 			}
 		}
 		int offsetX = playerPos.x - WINDOW_WIDTH / 2;

@@ -140,6 +140,13 @@ void NetworkClient::HandlePacket(const PacketHeader* pkt) {
 			PostMessage(hwnd, WM_NET_LEVEL_UP, choices, 0);
 		}
 		break;
+
+	case S2C_BOSS_ALERT:
+		if (pkt->size == sizeof(S2C_BossAlert)) {
+			const S2C_BossAlert* p = reinterpret_cast<const S2C_BossAlert*>(pkt);
+			PostMessage(hwnd, WM_NET_BOSS_ALERT, p->bossType, 0);
+		}
+		break;
 	}
 
 }

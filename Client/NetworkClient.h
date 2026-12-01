@@ -12,6 +12,7 @@ constexpr UINT WM_NET_UDP_OK = WM_APP + 2;
 constexpr UINT WM_NET_DISCONNECTED = WM_APP + 3;
 constexpr UINT WM_NET_GAME_START = WM_APP + 4;
 constexpr UINT WM_NET_LEVEL_UP = WM_APP + 5;	
+constexpr UINT WM_NET_BOSS_ALERT = WM_APP + 6;
 
 class NetworkClient {
 public:

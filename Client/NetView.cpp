@@ -6,9 +6,10 @@ static_assert(NET_MAX_PLAYERS == MAX_PLAYERS, "플레이어 수가 GameTypes.h�
 static_assert(ENEMY_NORMAL == 0 && ENEMY_FAST == 1 && ENEMY_TANK == 2, "적 종류 번호가 BugPather와 같아야 한다");
 static_assert(WEAPON_SLOW == 0 && WEAPON_CIRCLE == 1 && WEAPON_BREATH == 2 && WEAPON_SLASH == 3,
 	"무기 비트 번호가 BugPather의 WeaponType 순서와 같아야 한다");
+static_assert(BOSS_BASIC == 1 && BOSS_DASH_SHOOT == 2 && BOSS_DASH_AND_BULLET == 3, "보스 종류 번호가 BugPather와 같아야 한다");
 
-bool NetGetState(NetPlayerView players[NET_MAX_PLAYERS], std::vector<NetEnemyView>& enemies) {
-	static Snapshot snap;	
+bool NetGetState(NetPlayerView players[NET_MAX_PLAYERS], std::vector<NetEnemyView>& enemies, std::vector<NetBossView>& bosses, std::vector<NetBulletView>& bullets) {
+	static Snapshot snap;
 	if (!g_snapshot.CopyTo(snap)) return false;	
 
 	for (int i = 0; i < MAX_PLAYERS; ++i) {
@@ -27,5 +28,15 @@ bool NetGetState(NetPlayerView players[NET_MAX_PLAYERS], std::vector<NetEnemyVie
 	enemies.clear();
 	for (const EnemyState& e : snap.enemies)
 		enemies.push_back(NetEnemyView{ e.id, e.type, e.x, e.y });
+
+	bosses.clear();
+	for (const BossState& b : snap.bosses)
+		bosses.push_back(NetBossView{ b.type, b.x, b.y, b.hp, b.maxHp, b.aoeStep });
+
+	bullets.clear();
+	for (const BulletState& b : snap.bullets)
+		bullets.push_back(NetBulletView{ b.x, b.y });
+
+
 	return true;
 }
