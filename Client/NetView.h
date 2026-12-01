@@ -32,5 +32,13 @@ struct NetBulletView {
 	int x, y;		// 보스 탄막 위치
 };
 
+
+struct NetGimmickView {
+	int kind;		
+	int x, y;
+	int dirX, dirY;	
+};
+
 // 완성된 스냅샷이 있으면 true. 메인(UI) 스레드에서만 호출
-bool NetGetState(NetPlayerView players[NET_MAX_PLAYERS], std::vector<NetEnemyView>& enemies, std::vector<NetBossView>& bosses, std::vector<NetBulletView>& bullets);
+bool NetGetState(NetPlayerView players[NET_MAX_PLAYERS], std::vector<NetEnemyView>& enemies,
+	std::vector<NetBossView>& bosses, std::vector<NetBulletView>& bullets, std::vector<NetGimmickView>& gimmicks);

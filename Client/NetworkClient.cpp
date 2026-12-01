@@ -147,6 +147,13 @@ void NetworkClient::HandlePacket(const PacketHeader* pkt) {
 			PostMessage(hwnd, WM_NET_BOSS_ALERT, p->bossType, 0);
 		}
 		break;
+
+	case S2C_GAME_RESULT:
+		if (pkt->size == sizeof(S2C_GameResult)) {
+			const S2C_GameResult* p = reinterpret_cast<const S2C_GameResult*>(pkt);
+			PostMessage(hwnd, WM_NET_GAME_RESULT, p->result, 0);
+		}
+		break;
 	}
 
 }

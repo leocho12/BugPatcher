@@ -1938,6 +1938,8 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 		SetTimer(hwnd, TIMER_NET_INPUT, 33, (TIMERPROC)TimerProc);
 		SetTimer(hwnd, TIMER_NET_RENDER, 16, (TIMERPROC)TimerProc);
 		InvalidateRect(hwnd, NULL, TRUE);
+		gameOver = false;		// 이전 판 결과 화면이 남지 않게
+		killedBoss3 = false;
 		break;
 
 
@@ -1953,6 +1955,14 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 	case WM_NET_BOSS_ALERT:	// 서버가 보스 등장을 알림. 원작처럼 3초 동안 WARNING을 띄운다
 		showBossAlert = true;
 		bossAlertStartTime = GetTickCount();
+		break;
+
+
+	case WM_NET_GAME_RESULT:	
+		if (wParam == 0) killedBoss3 = true;	// 엔딩 이미지(patched.png)를 띄우는 변수
+		else gameOver = true;					// GAME OVER 박스를 띄우는 변수
+		isChoosingWeapon = false;				// 카드 화면이 열려 있었으면 닫는다
+		InvalidateRect(hwnd, NULL, FALSE);
 		break;
 
 	case WM_NET_DISCONNECTED:
@@ -2089,12 +2099,44 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 		static std::vector<NetEnemyView> netEnemies;	// 매 프레임 새로 만들지 않고 재사용
 		static std::vector<NetBossView> netBosses;
 		static std::vector<NetBulletView> netBullets;
+		static std::vector<NetGimmickView> netGimmicks;
 		bool hasNet = (currentState == GAME_PLAYING || currentState == GAME_PLAYING2)
-			&& g_myId >= 0 && NetGetState(netPlayers, netEnemies, netBosses, netBullets);
+			&& g_myId >= 0 && NetGetState(netPlayers, netEnemies, netBosses, netBullets, netGimmicks);
+		bool spectating = false;	// 내가 죽었고 상대는 살아 있으면 상대를 따라가며 본다
 		if (hasNet) {
+
+			cdGimmicks.clear();
+			fanGimmicks.clear();
+			for (const NetGimmickView& ng : netGimmicks) {
+				if (ng.kind == 0) {	
+					CDGimmick cd{};
+					cd.x = (float)ng.x;
+					cd.y = (float)ng.y;
+					cd.dx = (float)ng.dirX;
+					cd.dy = (float)ng.dirY;
+					cdGimmicks.push_back(cd);
+				}
+				else {	
+					FanGimmick fan{};
+					fan.x = (float)ng.x;
+					fan.y = (float)ng.y;
+					fan.windDx = (float)ng.dirX;
+					fan.windDy = (float)ng.dirY;
+					fanGimmicks.push_back(fan);
+				}
+			}
+
 			playerPos.x = netPlayers[g_myId].x;
 			playerPos.y = netPlayers[g_myId].y;
 			playerHP = (std::max)(netPlayers[g_myId].hp, 0);	// 음수면 체력 바가 거꾸로 그려지므로 0으로
+
+			int other = 1 - g_myId;
+			spectating = netPlayers[g_myId].hp <= 0 && netPlayers[other].hp > 0;
+			if (spectating) {	// 카메라는 playerPos를 따라가므로 상대 위치로 바꾼다
+				playerPos.x = netPlayers[other].x;
+				playerPos.y = netPlayers[other].y;
+			}
+
 			UpdateCamera();
 			// 레벨·경험치: 원작의 레벨 텍스트와 경험치 바(DrawExpBar)가 읽는 전역을 스냅샷 값으로 바꾼다
 			playerLevel = netPlayers[g_myId].level;
@@ -2294,9 +2336,11 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 		screenX = playerPos.x - cameraX;
 		screenY = playerPos.y - cameraY;
 		{
-			Graphics graphics(memDC);
-			playerGif.NextFrame();
-			playerGif.Draw(graphics, screenX - 16, screenY - 16, 32, 32);
+			if (!spectating) {
+				Graphics graphics(memDC);
+				playerGif.NextFrame();
+				playerGif.Draw(graphics, screenX - 16, screenY - 16, 32, 32);
+			}
 		}
 		// === CD 기믹 그리기 (GIF) ===
 		for (const auto& cd : cdGimmicks) {
@@ -2356,7 +2400,12 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 
 			DrawExpBar(memDC);
 
-			DrawHealthBar(memDC);
+			if (spectating) {
+				TextOut(memDC, 10, 140, L"관전 중", lstrlen(L"관전 중"));
+			}
+			else {
+				DrawHealthBar(memDC);
+			}
 		}
 
 		DrawWeaponSelectionUI(memDC);

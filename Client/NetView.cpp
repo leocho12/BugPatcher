@@ -7,8 +7,9 @@ static_assert(ENEMY_NORMAL == 0 && ENEMY_FAST == 1 && ENEMY_TANK == 2, "적 종�
 static_assert(WEAPON_SLOW == 0 && WEAPON_CIRCLE == 1 && WEAPON_BREATH == 2 && WEAPON_SLASH == 3,
 	"무기 비트 번호가 BugPather의 WeaponType 순서와 같아야 한다");
 static_assert(BOSS_BASIC == 1 && BOSS_DASH_SHOOT == 2 && BOSS_DASH_AND_BULLET == 3, "보스 종류 번호가 BugPather와 같아야 한다");
+static_assert(GIMMICK_CD == 0 && GIMMICK_FAN == 1, "기믹 종류 번호가 BugPather와 같아야 한다");
 
-bool NetGetState(NetPlayerView players[NET_MAX_PLAYERS], std::vector<NetEnemyView>& enemies, std::vector<NetBossView>& bosses, std::vector<NetBulletView>& bullets) {
+bool NetGetState(NetPlayerView players[NET_MAX_PLAYERS], std::vector<NetEnemyView>& enemies, std::vector<NetBossView>& bosses, std::vector<NetBulletView>& bullets, std::vector<NetGimmickView>& gimmicks) {
 	static Snapshot snap;
 	if (!g_snapshot.CopyTo(snap)) return false;	
 
@@ -37,6 +38,9 @@ bool NetGetState(NetPlayerView players[NET_MAX_PLAYERS], std::vector<NetEnemyVie
 	for (const BulletState& b : snap.bullets)
 		bullets.push_back(NetBulletView{ b.x, b.y });
 
+	gimmicks.clear();
+	for (const GimmickState& g : snap.gimmicks)
+		gimmicks.push_back(NetGimmickView{ g.kind, g.x, g.y, g.dirX, g.dirY });
 
 	return true;
 }
