@@ -20,5 +20,25 @@ struct NetEnemyView {
 	int x, y;
 };
 
+
+struct NetBossView {
+	int type;		// 1 보스1, 2 보스2, 3 보스3 (GameTypes.h BossType과 같은 순서)
+	int x, y;
+	int hp, maxHp;
+	int aoeStep;	// 보스3 광역 공격 단계 (0이면 쉬는 중)
+};
+
+struct NetBulletView {
+	int x, y;		// 보스 탄막 위치
+};
+
+
+struct NetGimmickView {
+	int kind;		
+	int x, y;
+	int dirX, dirY;	
+};
+
 // 완성된 스냅샷이 있으면 true. 메인(UI) 스레드에서만 호출
-bool NetGetState(NetPlayerView players[NET_MAX_PLAYERS], std::vector<NetEnemyView>& enemies);
+bool NetGetState(NetPlayerView players[NET_MAX_PLAYERS], std::vector<NetEnemyView>& enemies,
+	std::vector<NetBossView>& bosses, std::vector<NetBulletView>& bullets, std::vector<NetGimmickView>& gimmicks);
