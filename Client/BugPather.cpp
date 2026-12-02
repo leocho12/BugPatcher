@@ -1968,12 +1968,22 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 	case WM_NET_DISCONNECTED:
 		g_net.Close();
 		g_udp.Stop();
+		NetResetSnapshot();	// 다시 접속했을 때 새 서버의 tick이 이전 판보다 작아도 받도록
 		g_connected = false;
 		g_myId = -1;
 		g_mapSent = false;
 		g_selectedMap = -1;
 		isChoosingWeapon = false;
-		enemies.clear();	
+		enemies.clear();
+		boss.active = false;	
+		boss2.active = false;
+		boss3.active = false;
+		bossBullets.clear();
+		cdGimmicks.clear();
+		fanGimmicks.clear();
+		showBossAlert = false;
+		gameOver = false;
+		killedBoss3 = false;
 		KillTimer(hwnd, TIMER_NET_INPUT);
 		KillTimer(hwnd, TIMER_NET_RENDER);
 		g_netStatus = L"서버와 연결이 끊겼습니다";
@@ -2336,7 +2346,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 		screenX = playerPos.x - cameraX;
 		screenY = playerPos.y - cameraY;
 		{
-			if (!spectating) {
+			if (!spectating && (currentState == GAME_PLAYING || currentState == GAME_PLAYING2)) {
 				Graphics graphics(memDC);
 				playerGif.NextFrame();
 				playerGif.Draw(graphics, screenX - 16, screenY - 16, 32, 32);

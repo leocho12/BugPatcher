@@ -42,3 +42,6 @@ struct NetGimmickView {
 // 완성된 스냅샷이 있으면 true. 메인(UI) 스레드에서만 호출
 bool NetGetState(NetPlayerView players[NET_MAX_PLAYERS], std::vector<NetEnemyView>& enemies,
 	std::vector<NetBossView>& bosses, std::vector<NetBulletView>& bullets, std::vector<NetGimmickView>& gimmicks);
+
+// 연결이 끊겼을 때 이전 판 스냅샷을 지운다. UDP 수신 스레드를 멈춘 뒤 메인(UI) 스레드에서 호출
+void NetResetSnapshot();

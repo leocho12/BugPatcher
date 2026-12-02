@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <Windows.h>
 #include <vector>
 #include "../Common/GameTypes.h"
@@ -20,6 +20,7 @@ public:
 
 	void WriteFragment(const char* data, int len);// UDP 수신 스레드가 호출
 	bool CopyTo(Snapshot& out);// WM_PAINT가 호출. 완성본이 없으면 false
+	void Reset();// 연결이 끊겼을 때 호출. 이전 판 스냅샷과 tick 기록을 지움 (UDP 수신 스레드가 멈춘 뒤에 불러야 함)
 private:
 	bool ParseFragment(const char* data, int len, bool first);// building에 이어 붙임
 	void Publish();// building -> current
