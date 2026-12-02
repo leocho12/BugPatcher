@@ -96,4 +96,14 @@ bool SnapshotBuffer::CopyTo(Snapshot& out) {
 	return has;
 }
 
+void SnapshotBuffer::Reset() {
+	EnterCriticalSection(&cs);
+	current = Snapshot{};// tick이 0이 되어 CopyTo가 false를 돌려줌 (이전 판을 그리지 않음)
+	LeaveCriticalSection(&cs);
+	building = Snapshot{};// 아래는 UDP 스레드 전용 값이라 스레드가 멈춘 뒤에만 건드린다
+	buildingMask = 0;
+	buildingCount = 0;
+	lastPublished = 0;// 새 서버는 tick을 1부터 다시 세므로 기준을 0으로 되돌린다
+}
+
 SnapshotBuffer g_snapshot;	// UDP 수신 스레드가 쓰고 WM_PAINT가 읽는 전역 버퍼

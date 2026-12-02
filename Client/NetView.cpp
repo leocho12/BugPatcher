@@ -44,3 +44,7 @@ bool NetGetState(NetPlayerView players[NET_MAX_PLAYERS], std::vector<NetEnemyVie
 
 	return true;
 }
+
+void NetResetSnapshot() {
+	g_snapshot.Reset();
+}
