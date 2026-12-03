@@ -36,6 +36,7 @@ struct ServerPlayer {
 	uint8_t lastkeys = 0;// 마지막으로 받은 키 입력
 	float aimAngle = 0;
 	uint32_t lastseq = 0;// 마지막으로 받은 입력 패킷의 시퀀스 번호(늦게 도착한건 버림)
+	uint64_t lastInputMs = 0;// 마지막으로 입력을 받은 게임 시간 (입력이 끊겼는지 판단)
 	WeaponState weapons[WEAPON_COUNT];// 무기별 상태 (WeaponType 순서)
 	HomingState homing;// 소금총 탄
 	int killCount = 0;// 이 플레이어가 마지막으로 때려서 잡은 적 수

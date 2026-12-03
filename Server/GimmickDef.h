@@ -8,7 +8,7 @@ constexpr uint32_t FAN_DURATION_MS = 30000;
 
 constexpr float CD_SPEED = 375.0f;				// px/초
 constexpr float CD_RADIUS = 64.0f;
-constexpr int   CD_DAMAGE = 15;
+constexpr int   CD_DAMAGE = 8;
 constexpr float CD_OUT_MARGIN = 50.0f;			// 맵 밖으로 이만큼 나가면 제거
 
 constexpr float FAN_MOVE_SPEED = 250.0f;		// 바람이 움직이는 속도

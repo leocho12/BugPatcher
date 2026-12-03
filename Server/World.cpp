@@ -8,7 +8,8 @@ constexpr float PLAYER_STEP = PLAYER_SPEED * TICK_MS / 1000.0f; // 한 틱당 �
 constexpr float ENEMY_SPEED = 62.5f;// px/초 (원본 16ms당 1px)
 constexpr float ENEMY_FAST_SPEED = 125.0f;// px/초 (원본 16ms당 2px)
 constexpr uint32_t SPAWN_INTERVAL_MS = 1000;// 적 생성 주기
-constexpr int SPAWN_MAX_PER_WAVE = 10;// 한 번에 만드는 최대 수
+constexpr int SPAWN_MAX_PER_WAVE = 6;// 한 번에 만드는 최대 수 (2인 밸런스: 원작 10에서 낮춤)
+constexpr uint32_t INPUT_TIMEOUT_MS = 500;// 이 시간 동안 입력 패킷이 없으면 멈춘다 (UDP 손실로 입력이 끊겨도 계속 걷지 않게)
 constexpr int SPAWN_MARGIN = 32;// 화면 바깥으로 얼마나 떨어져서 나오는지
 constexpr size_t MAX_ENEMIES = 500;// 스냅샷 크기와 서버 부하 보호용 상한
 constexpr uint32_t CONTACT_INTERVAL_MS = 100;// 원본 충돌 타이머(100ms)와 같은 주기
@@ -102,6 +103,7 @@ void World::OnInput(int playerId, const C2S_Input& pkt) {
 	ServerPlayer& p = players[playerId];
 	if (pkt.seq <= p.lastseq)return;// UDP를 쓰면 패킷이 늦게 도착할 수 있으므로 시퀀스 번호를 보고 이전 패킷이면 무시
 	p.lastseq = pkt.seq;
+	p.lastInputMs = nowMs;
 	p.lastkeys = pkt.keys;
 	if (std::isfinite(pkt.aimAngle))p.aimAngle = pkt.aimAngle;// 이상한 값(NaN 등)이 오면 이전 조준을 유지
 }
@@ -145,10 +147,11 @@ void World::SpawnPlayer() {
 void World::UpdatePlayers() {
 	for (ServerPlayer& p:players) {
 		if (!p.active || p.hp <= 0)continue;
-		if (p.lastkeys & KEY_A)p.x -= PLAYER_STEP;
-		if (p.lastkeys & KEY_D)p.x += PLAYER_STEP;
-		if (p.lastkeys & KEY_W)p.y -= PLAYER_STEP;
-		if (p.lastkeys & KEY_S)p.y += PLAYER_STEP;
+		const uint8_t keys = (nowMs - p.lastInputMs > INPUT_TIMEOUT_MS) ? 0 : p.lastkeys;// 입력이 끊기면 마지막 키를 계속 적용하지 않는다
+		if (keys & KEY_A)p.x -= PLAYER_STEP;
+		if (keys & KEY_D)p.x += PLAYER_STEP;
+		if (keys & KEY_W)p.y -= PLAYER_STEP;
+		if (keys & KEY_S)p.y += PLAYER_STEP;
 
 		// 맵 경계 체크
 		p.x = std::clamp(p.x, 0.0f, (float)MAP_WIDTH);
