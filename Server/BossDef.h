@@ -4,7 +4,7 @@
 struct BossDef { int hp;float speed;int contactDamage;uint32_t spawnAtMs; };
 constexpr BossDef BOSS_DEFS[4] = {/*hp,speed,contactDamage,spawntime*/
 	{0,0,0,0},// dummy
-	{3000,93.75f,2,120000},// boss1
+	{300,93.75f,2,60000},// boss1 [TEST] hp 300, 60초 등장
 	{2400,93.75f,6,180000},//boss2
 	{3600,75.0f,4,240000} };// boss3
 constexpr float BOSS_RADIUS = 64, PLAYER_RADIUS = 16, BULLET_RADIUS = 8;

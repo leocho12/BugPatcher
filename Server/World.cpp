@@ -8,6 +8,7 @@ constexpr float PLAYER_STEP = PLAYER_SPEED * TICK_MS / 1000.0f; // 한 틱당 �
 constexpr float ENEMY_SPEED = 62.5f;// px/초 (원본 16ms당 1px)
 constexpr float ENEMY_FAST_SPEED = 125.0f;// px/초 (원본 16ms당 2px)
 constexpr uint32_t SPAWN_INTERVAL_MS = 1000;// 적 생성 주기
+constexpr uint32_t TEST_TIME_LIMIT_MS = 120000;// [TEST] 촬영용: 이 시간이 지나면 강제 종료(GAME OVER)
 constexpr int SPAWN_MAX_PER_WAVE = 6;// 한 번에 만드는 최대 수 (2인 밸런스: 원작 10에서 낮춤)
 constexpr uint32_t INPUT_TIMEOUT_MS = 500;// 이 시간 동안 입력 패킷이 없으면 멈춘다 (UDP 손실로 입력이 끊겨도 계속 걷지 않게)
 constexpr int SPAWN_MARGIN = 32;// 화면 바깥으로 얼마나 떨어져서 나오는지
@@ -1017,9 +1018,14 @@ void World::BroadcastGameResult(uint8_t result) {
 
 void World::CheckGameResult() {
 	if (finished)return;
-	if (bosses[BOSS_DASH_AND_BULLET - 1].killed) {// 보스3을 잡으면 클리어 (같은 틱에 전멸해도 클리어 우선)
+	if (bosses[BOSS_BASIC - 1].killed) {// [TEST] 보스1을 잡으면 클리어 (같은 틱에 전멸해도 클리어 우선)
 		finished = true;
 		BroadcastGameResult(RESULT_CLEAR);
+		return;
+	}
+	if (nowMs >= TEST_TIME_LIMIT_MS) {// [TEST] 2분 안에 못 끝나면 게임 오버
+		finished = true;
+		BroadcastGameResult(RESULT_GAMEOVER);
 		return;
 	}
 	for (const ServerPlayer& p : players)
